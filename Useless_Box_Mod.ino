@@ -1,0 +1,515 @@
+#include <Servo.h> 
+
+Servo doorServo;
+Servo fingerServo;
+
+int swPin = D6;               //switch on pin D6
+int ledstart = D5;            // Start blink Led
+int pos = 0;
+int selectedMove = 0;             //move selector
+int finalPosition = 100;
+
+void setup()
+{
+  pinMode(swPin, INPUT);
+  pinMode(ledstart, OUTPUT);
+  doorServo.attach(D8);           //set door servo on Pin D8 pwm
+  fingerServo.attach(D7);          //set finger servo on Pin D7 pwm
+  doorServo.write(80);           //set door to hiding position 
+  fingerServo.write(0);            //set finger to hiding position
+  digitalWrite((D5), HIGH);
+  delay(200);
+  digitalWrite((D5), LOW);
+  delay(100);
+  digitalWrite((D5), HIGH);
+  delay(200);
+  digitalWrite((D5), LOW);
+  delay(100);
+  digitalWrite((D5), HIGH);
+  delay(200);
+  digitalWrite((D5), LOW);
+  }
+
+
+void loop(){
+
+  //if the switch is on, move door and finger to switch it off
+  if(digitalRead(swPin) == HIGH)
+  {
+    
+    if (selectedMove > 9) { 
+    selectedMove = 0; 
+    } //when all moves are played, repeat the moves from beginning 
+    
+    if (selectedMove == 0) { 
+    simpleClose(); 
+    }
+    else if (selectedMove == 1) { 
+    simpleClose(); 
+    }   
+    else if (selectedMove == 2) { 
+    simpleClose2(); 
+    }
+    else if (selectedMove == 3) { 
+    crazydoor(); 
+    }
+    else if (selectedMove == 4) { 
+    slow(); 
+    }
+    else if (selectedMove == 5) { 
+    serious(); 
+    }
+    else if (selectedMove == 6) { 
+    trollClose(); 
+    }
+    else if (selectedMove == 7) { 
+    simpleClose(); 
+    }
+    else if (selectedMove == 8) { 
+    matrix(); 
+    }
+    else if (selectedMove == 9) { 
+    sneak(); 
+    }
+     
+    selectedMove += 1;         //swith to next move 
+   
+  }
+}
+
+
+
+// Moves
+
+   // basic move 
+   void simpleClose() 
+   {    
+   //Moving door
+    for(pos = 80; pos < 155; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+   
+    //Moving hand
+    for(pos = 0; pos < finalPosition; pos += 4)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }  
+    
+    //hiding hand
+    for(pos = finalPosition; pos>=0; pos-=4)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    } 
+      
+    //hiding door
+    for(pos = 155; pos>=80; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    } 
+   } 
+     
+   // open and wait, then move finger and wait, then switch of and hide  
+    void simpleClose2()
+   {
+  //Moving door
+    for(pos = 80; pos < 155; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+    delay(800); 
+    //Moving hand
+    for(pos = 0; pos < 30; pos += 4)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }
+    delay(1000); 
+    for(pos = 30; pos < finalPosition; pos += 4)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }    
+    
+    //hiding hand
+    for(pos = finalPosition; pos>=0; pos-=5)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    } 
+      
+    //hiding door
+    for(pos = 155; pos>=80; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                    
+     
+     
+   } 
+     
+   }
+  
+   //open door then close it many times, wait, then quickly reopen, switch off and hide.
+  
+   void crazydoor()
+  {
+    
+   //Moving door
+    for(pos = 80; pos < 125; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+  
+    //hiding door
+    for(pos = 125; pos>=80; pos-=5)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    } 
+   //Moving door
+    for(pos = 80; pos < 120; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+  
+    //hiding door
+    for(pos = 120; pos>=80; pos-=15)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    } 
+    delay(700);
+   //Moving door
+    for(pos = 80; pos < 135; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+    delay(700);
+    //hiding door
+    for(pos = 135; pos>=80; pos-=5)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    } 
+
+  //Moving door
+    for(pos = 80; pos < 155; pos += 8)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+   
+    //Moving hand
+    for(pos = 0; pos < finalPosition; pos += 3)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }  
+    
+    //hiding hand
+    for(pos = finalPosition; pos>=0; pos-=3)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    } 
+      
+    //hiding door
+    for(pos = 155; pos>=80; pos-=15)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    }    
+    
+  }   
+
+
+ //open door,move finger very slowly forward and back to hiding very slowly, then quickly close door
+ void slow()
+ {
+ 
+//Moving door
+    for(pos = 80; pos < 155; pos += 1)   
+    {                                   
+    doorServo.write(pos);              
+    delay(30);                       
+    }
+   
+    //Moving hand
+    for(pos = 0; pos < finalPosition; pos += 1)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(30);                       
+    }
+
+    
+    //hiding hand
+    for(pos = finalPosition; pos>=0; pos-=1)      
+    {                                
+    fingerServo.write(pos);               
+    delay(30);                        
+    } 
+      
+    //hiding door
+    for(pos = 155; pos>=125; pos-=1)     
+    {                                
+    doorServo.write(pos);              
+    delay(30);                      
+    }
+    delay(100);
+    for(pos = 125; pos>=80; pos-=4)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    }     
+    
+ 
+ }
+ 
+ //serious
+ 
+ void serious() {
+ 
+//Moving door
+    for(pos = 80; pos < 155; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+     
+    //Moving hand
+    for(pos = 0; pos < 65; pos += 1)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }
+    delay(800);
+    
+    
+    //hiding door
+    for(pos = 155; pos>=130; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15); 
+    }
+    
+    //hiding door
+    for(pos = 130; pos < 155; pos+=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15); 
+    } 
+     //hiding door
+    for(pos = 155; pos>=130; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15); 
+    }   
+    //hiding door
+    for(pos = 130; pos < 155; pos+=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15); 
+    } 
+     
+    fingerServo.write(30);
+    delay(1000);
+      
+    //Moving hand
+    for(pos = 30; pos < finalPosition; pos += 4)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    } 
+    
+    //hiding hand
+    for(pos = finalPosition; pos>=0; pos-=4)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    } 
+    
+      
+    for(pos = 120; pos>=80; pos -= 1)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+   
+   
+     
+} 
+
+void trollClose(){
+//Moving door
+    for(pos = 80; pos < 155; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+   
+    //Moving hand
+    for(pos = 0; pos < 100; pos += 4)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }
+    //hiding door
+    for(pos = 155; pos>=130; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    }   
+    delay(2000);
+    
+    for(pos = 130; pos < 155; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+    
+    for(pos = 155; pos>=140; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);
+    }
+    for(pos = 140; pos < 155; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+    delay(500);
+    //hiding hand
+    for(pos = finalPosition; pos>=0; pos-=4)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    } 
+      
+    //hiding door
+    for(pos = 155; pos>=80; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    } 
+
+}
+   
+void matrix()
+{
+
+ //Moving door
+    for(pos = 80; pos < 155; pos += 3)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+   
+    //Moving hand
+    for(pos = 0; pos < 40; pos += 4)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }
+    
+    for(pos = 40; pos < 100; pos += 1)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(30);                       
+    }  
+    delay(300);
+    
+    for(pos = finalPosition; pos>=0; pos-=4)      
+    {                                
+    fingerServo.write(pos);               
+    delay(10);                        
+    } 
+      
+    //hiding door
+    for(pos = 155; pos>=80; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    } 
+  
+}
+
+void sneak() 
+   {    
+   //Moving door
+    for(pos = 80; pos < 130; pos += 1)   
+    {                                   
+    doorServo.write(pos);              
+    delay(30);                       
+    }
+    delay(2000);
+    
+    //Moving hand
+    for(pos = 0; pos < 30; pos += 1)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(30);                       
+    }  
+        
+    delay(500);
+    
+    for(pos = 130; pos < 155; pos += 4)   
+    {                                   
+    doorServo.write(pos);              
+    delay(15);                       
+    }
+    delay(100);
+    
+    for(pos = 30; pos < 40; pos += 4)  
+    {                                   
+    fingerServo.write(pos);               
+    delay(15);                       
+    }  
+    delay(500);
+    //hiding hand
+    for(pos = 40; pos>=20; pos-=4)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    }
+    delay(100);
+    for(pos = 20; pos < 40; pos += 4)  
+    {                                   
+
+    fingerServo.write(pos);               
+    delay(15);                       
+    }
+    delay(100);
+    for(pos = 40; pos>=20; pos-=4)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    }
+    delay(100);
+       
+    for(pos = 20; pos < 100; pos += 4)  
+    {                                   
+
+    fingerServo.write(pos);               
+    delay(15);                       
+    }
+    
+    for(pos = finalPosition; pos>=0; pos-=4)      
+    {                                
+    fingerServo.write(pos);               
+    delay(15);                        
+    }    
+    //hiding door
+    for(pos = 155; pos>=80; pos-=3)     
+    {                                
+    doorServo.write(pos);              
+    delay(15);                      
+    } 
+   } 
